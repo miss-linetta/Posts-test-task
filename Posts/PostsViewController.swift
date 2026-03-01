@@ -14,7 +14,7 @@ class PostsViewController: UIViewController {
         view.backgroundColor = .white
 
         let label = UILabel()
-        label.text = "Test"
+        label.text = L10n.Main.collapse
         label.font = .systemFont(ofSize: 24)
         label.translatesAutoresizingMaskIntoConstraints = false
         label.textColor = .black
