@@ -46,6 +46,7 @@ class PostsViewController: UIViewController, PostsViewProtocol {
         
         collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        collectionView.delegate = self
         view.addSubview(collectionView)
     }
     
@@ -103,5 +104,14 @@ class PostsViewController: UIViewController, PostsViewProtocol {
         })
         alert.addAction(UIAlertAction(title: L10n.Main.cancel, style: .cancel))
         present(alert, animated: true)
+    }
+}
+
+extension PostsViewController: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionView.deselectItem(at: indexPath, animated: true)
+        guard let post = dataSource.itemIdentifier(for: indexPath) else { return }
+        let detailsVC = DetailsViewController(postId: post.postId)
+        navigationController?.pushViewController(detailsVC, animated: true)
     }
 }
