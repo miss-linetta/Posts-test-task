@@ -7,25 +7,101 @@
 
 import UIKit
 
-class PostsViewController: UIViewController {
+private enum Section: Hashable, Sendable { case main }
 
+class PostsViewController: UIViewController, PostsViewProtocol {
+    
+    private let presenter: PostsPresenterProtocol
+    private var collectionView: UICollectionView!
+    private var dataSource: UICollectionViewDiffableDataSource<Section, PostPreview>!
+    private let activityIndicator = UIActivityIndicatorView(style: .large)
+    
+    init(presenter: PostsPresenterProtocol = PostsPresenter()) {
+        self.presenter = presenter
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        (presenter as? PostsPresenter)?.view = self
+        title = L10n.Main.title
+        navigationController?.navigationBar.titleTextAttributes = [.foregroundColor: UIColor.black]
+        navigationController?.navigationBar.largeTitleTextAttributes = [.foregroundColor: UIColor.black]
         view.backgroundColor = .white
-
-        let label = UILabel()
-        label.text = L10n.Main.collapse
-        label.font = .systemFont(ofSize: 24)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.textColor = .black
-        view.addSubview(label)
-
+        overrideUserInterfaceStyle = .light
+        setupCollectionView()
+        setupDataSource()
+        setupActivityIndicator()
+        presenter.viewDidLoad()
+    }
+    
+    private func setupCollectionView() {
+        var config = UICollectionLayoutListConfiguration(appearance: .plain)
+        config.showsSeparators = true
+        let layout = UICollectionViewCompositionalLayout.list(using: config)
+        
+        collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
+        collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(collectionView)
+    }
+    
+    private func setupDataSource() {
+        let cellRegistration = UICollectionView.CellRegistration<PostCell, PostPreview> { [weak self] cell, indexPath, post in
+            guard let self else { return }
+            let isExpanded = self.presenter.isExpanded(postId: post.postId)
+            let dateText = self.presenter.formattedDate(from: post.timeshamp)
+            cell.configure(with: post, isExpanded: isExpanded, dateText: dateText)
+            cell.onExpandToggle = { [weak self] in
+                self?.presenter.toggleExpand(postId: post.postId)
+            }
+        }
+        
+        dataSource = UICollectionViewDiffableDataSource<Section, PostPreview>(collectionView: collectionView) { collectionView, indexPath, post in
+            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: post)
+        }
+    }
+    
+    private func setupActivityIndicator() {
+        activityIndicator.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(activityIndicator)
         NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            activityIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            activityIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
     }
-
-
+    
+    func showPosts(_ posts: [PostPreview]) {
+        var snapshot = NSDiffableDataSourceSnapshot<Section, PostPreview>()
+        snapshot.appendSections([.main])
+        snapshot.appendItems(posts)
+        dataSource.apply(snapshot, animatingDifferences: false)
+    }
+    
+    func reloadPost(at index: Int) {
+        guard let post = dataSource.itemIdentifier(for: IndexPath(item: index, section: 0)) else { return }
+        var snapshot = dataSource.snapshot()
+        snapshot.reconfigureItems([post])
+        dataSource.apply(snapshot, animatingDifferences: true)
+    }
+    
+    func showLoading() {
+        activityIndicator.startAnimating()
+    }
+    
+    func hideLoading() {
+        activityIndicator.stopAnimating()
+    }
+    
+    func showError(message: String, onRetry: @escaping () -> Void) {
+        let alert = UIAlertController(title: L10n.Main.errorTitle, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L10n.Main.retry, style: .default) { _ in
+            onRetry()
+        })
+        alert.addAction(UIAlertAction(title: L10n.Main.cancel, style: .cancel))
+        present(alert, animated: true)
+    }
 }
-

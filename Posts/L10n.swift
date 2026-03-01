@@ -13,8 +13,8 @@ enum L10n {
         static let expand = NSLocalizedString("main.expand", comment: "")
         static let collapse = NSLocalizedString("main.collapse", comment: "")
         static let errorTitle = NSLocalizedString("main.error_title", comment: "")
-//        static let retry = NSLocalizedString("main.retry", comment: "")
-//        static let cancel = NSLocalizedString("main.cancel", comment: "")
+        static let retry = NSLocalizedString("main.retry", comment: "")
+        static let cancel = NSLocalizedString("main.cancel", comment: "")
     }
     enum Details {
         static let title = NSLocalizedString("details.title", comment: "")
