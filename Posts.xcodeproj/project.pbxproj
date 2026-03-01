@@ -8,11 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		8467C4F22F5412AE00B53428 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 8467C4F12F5412AE00B53428 /* .gitignore */; };
+		8467C5502F54979100B53428 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 8467C54F2F54979100B53428 /* README.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		8467C4D92F54109300B53428 /* Posts.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Posts.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8467C4F12F5412AE00B53428 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
+		8467C54F2F54979100B53428 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -50,6 +52,7 @@
 		8467C4D02F54109300B53428 = {
 			isa = PBXGroup;
 			children = (
+				8467C54F2F54979100B53428 /* README.md */,
 				8467C4DB2F54109300B53428 /* Posts */,
 				8467C4DA2F54109300B53428 /* Products */,
 				8467C4F12F5412AE00B53428 /* .gitignore */,
@@ -130,6 +133,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8467C4F22F5412AE00B53428 /* .gitignore in Resources */,
+				8467C5502F54979100B53428 /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
