@@ -11,6 +11,8 @@ private enum Section: Hashable, Sendable { case main }
 
 class PostsViewController: UIViewController, PostsViewProtocol {
     
+    
+    private let sortButton: UIButton = UIButton()
     private let presenter: PostsPresenterProtocol
     private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Section, PostPreview>!
@@ -47,6 +49,13 @@ class PostsViewController: UIViewController, PostsViewProtocol {
         collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.delegate = self
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: sortButton)
+        sortButton.setTitle("Sort", for: .normal)
+        sortButton.addAction(UIAction { [weak self] _ in
+            self?.presenter.sort()
+        }, for: .allTouchEvents)
+        sortButton.backgroundColor = .blue
+        sortButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
         view.addSubview(collectionView)
     }
     

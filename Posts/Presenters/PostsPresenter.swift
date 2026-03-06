@@ -20,6 +20,7 @@ protocol PostsPresenterProtocol {
     func isExpanded(postId: Int) -> Bool
     func toggleExpand(postId: Int)
     func formattedDate(from timestamp: Int) -> String
+    func sort()
     var posts: [PostPreview] { get }
 }
 
@@ -44,6 +45,7 @@ class PostsPresenter: PostsPresenterProtocol {
         view?.showLoading()
         apiService.fetchPosts { [weak self] result in
             self?.view?.hideLoading()
+            
             switch result {
             case .success(let posts):
                 self?.posts = posts
@@ -73,5 +75,10 @@ class PostsPresenter: PostsPresenterProtocol {
     func formattedDate(from timestamp: Int) -> String {
         let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
         return relativeDateFormatter.localizedString(for: date, relativeTo: .now)
+    }
+    
+    func sort() {
+        posts.sort { $0.likesCount > $1.likesCount }
+        view?.showPosts(posts)
     }
 }
